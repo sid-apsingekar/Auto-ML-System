@@ -1,0 +1,244 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Train Model</title>
+    <style>
+        body {
+            font-family: Arial, sans-serif;
+            max-width: 600px;
+            margin: 50px auto;
+            padding: 20px;
+        }
+        .form-group {
+            margin-bottom: 20px;
+        }
+        label {
+            display: block;
+            margin-bottom: 5px;
+            font-weight: bold;
+        }
+        input[type="file"],
+        input[type="text"] {
+            width: 100%;
+            padding: 8px;
+            box-sizing: border-box;
+        }
+        button {
+            background-color: #007bff;
+            color: white;
+            padding: 10px 20px;
+            border: none;
+            cursor: pointer;
+            font-size: 16px;
+        }
+        button:hover {
+            background-color: #0056b3;
+        }
+        button:disabled {
+            background-color: #ccc;
+            cursor: not-allowed;
+        }
+        #result {
+            margin-top: 20px;
+            padding: 15px;
+            border-radius: 5px;
+        }
+        .success {
+            background-color: #d4edda;
+            border: 1px solid #c3e6cb;
+            color: #155724;
+        }
+        .error {
+            background-color: #f8d7da;
+            border: 1px solid #f5c6cb;
+            color: #721c24;
+        }
+        .loading {
+            background-color: #d1ecf1;
+            border: 1px solid #bee5eb;
+            color: #0c5460;
+        }
+        #columnsList {
+            border: 1px solid #ddd;
+            padding: 15px;
+            border-radius: 5px;
+            background-color: #f9f9f9;
+            max-height: 300px;
+            overflow-y: auto;
+            min-height: 80px;
+        }
+        #columnsList div {
+            font-family: monospace;
+            font-size: 14px;
+        }
+    </style>
+</head>
+<body>
+    <h1>Train ML Model</h1>
+    
+    <form id="uploadForm">
+        <div class="form-group">
+            <label for="csvFile">Upload CSV File:</label>
+            <input type="file" id="csvFile" name="file" accept=".csv" required>
+        </div>
+        <button type="submit" id="uploadBtn">Upload & View Columns</button>
+    </form>
+
+    <div id="columnsSection" style="display:none; margin-top: 30px;">
+        <p id="fileInfo" style="color: #666; font-size: 14px; margin-bottom: 15px;"></p>
+        <div class="form-group">
+            <label><strong>Available Columns:</strong></label>
+            <div id="columnsList" style="border: 1px solid #ddd; padding: 15px; border-radius: 5px; background-color: #f9f9f9; max-height: 200px; overflow-y: auto;"></div>
+        </div>
+
+        <form id="trainForm" style="margin-top: 20px;">
+            <div class="form-group">
+                <label for="targetColumn">Select Target Column:</label>
+                <select id="targetColumn" name="target_column" required>
+                    <option value="">-- Select a column --</option>
+                </select>
+            </div>
+            <button type="submit" id="submitBtn">Train Model</button>
+            <button type="button" id="backBtn" onclick="goBack()">Back</button>
+        </form>
+    </div>
+    
+    <div id="result"></div>
+
+    <script>
+        let uploadedFile = null;
+        const uploadForm = document.getElementById('uploadForm');
+        const columnsSection = document.getElementById('columnsSection');
+        const trainForm = document.getElementById('trainForm');
+        const resultDiv = document.getElementById('result');
+        const uploadBtn = document.getElementById('uploadBtn');
+        const submitBtn = document.getElementById('submitBtn');
+        const csvFileInput = document.getElementById('csvFile');
+        const targetSelect = document.getElementById('targetColumn');
+        const fileInfo = document.getElementById('fileInfo');
+        const columnsList = document.getElementById('columnsList');
+
+        // Handle file upload
+        uploadForm.addEventListener('submit', async (e) => {
+            e.preventDefault();
+            
+            if (!csvFileInput.files[0]) {
+                showResult('Please select a CSV file', 'error');
+                return;
+            }
+            
+            uploadedFile = csvFileInput.files[0];
+            const formData = new FormData();
+            formData.append('file', uploadedFile);
+            
+            uploadBtn.disabled = true;
+            showResult('Reading file...', 'loading');
+            
+            try {
+                const response = await fetch('http://localhost:5000/upload', {
+                    method: 'POST',
+                    body: formData
+                });
+                
+                const data = await response.json();
+                console.log('Response:', data);
+                console.log('Columns:', data.columns);
+                
+                if (response.ok) {
+                    // Display file info
+                    fileInfo.textContent = `File: ${uploadedFile.name} | Rows: ${data.rows} | Columns: ${data.columns.length}`;
+                    
+                    // Display columns list
+                    columnsList.innerHTML = '';
+                    if (data.columns && data.columns.length > 0) {
+                        data.columns.forEach(col => {
+                            const columnItem = document.createElement('div');
+                            columnItem.textContent = col;
+                            columnItem.style.cssText = 'padding: 10px; margin: 5px 0; background-color: white; border-left: 4px solid #007bff; border-radius: 3px;';
+                            columnsList.appendChild(columnItem);
+                        });
+                    } else {
+                        columnsList.innerHTML = '<p>No columns found</p>';
+                    }
+                    
+                    // Populate columns dropdown
+                    targetSelect.innerHTML = '<option value="">-- Select a column --</option>';
+                    data.columns.forEach(col => {
+                        const option = document.createElement('option');
+                        option.value = col;
+                        option.textContent = col;
+                        targetSelect.appendChild(option);
+                    });
+                    
+                    resultDiv.innerHTML = '';
+                    uploadForm.style.display = 'none';
+                    columnsSection.style.display = 'block';
+                } else {
+                    showResult('Error: ' + (data.error || 'Unknown error'), 'error');
+                }
+                
+            } catch (error) {
+                console.error('Error:', error);
+                showResult('Network error: ' + error.message, 'error');
+            } finally {
+                uploadBtn.disabled = false;
+            }
+        });
+
+        // Handle model training
+        trainForm.addEventListener('submit', async (e) => {
+            e.preventDefault();
+            
+            const targetColumn = targetSelect.value.trim();
+            
+            if (!targetColumn) {
+                showResult('Please select a target column', 'error');
+                return;
+            }
+            
+            const formData = new FormData();
+            formData.append('file', uploadedFile);
+            formData.append('target_column', targetColumn);
+            
+            submitBtn.disabled = true;
+            showResult('Training model...', 'loading');
+            
+            try {
+                const response = await fetch('http://localhost:5000/train', {
+                    method: 'POST',
+                    body: formData
+                });
+                
+                const data = await response.json();
+                
+                if (response.ok) {
+                    showResult('Success! Model trained.\n\n' + JSON.stringify(data, null, 2), 'success');
+                } else {
+                    showResult('Error: ' + (data.error || 'Unknown error'), 'error');
+                }
+                
+            } catch (error) {
+                showResult('Network error: ' + error.message, 'error');
+            } finally {
+                submitBtn.disabled = false;
+            }
+        });
+        
+        function goBack() {
+            uploadForm.style.display = 'block';
+            columnsSection.style.display = 'none';
+            resultDiv.innerHTML = '';
+            csvFileInput.value = '';
+            targetSelect.value = '';
+        }
+        
+        function showResult(message, type) {
+            resultDiv.textContent = message;
+            resultDiv.className = type;
+            resultDiv.style.display = 'block';
+        }
+    </script>
+</body>
+</html>
