@@ -1,114 +1,90 @@
-AutoML Web Application
+# AutoML Web Application
 
-A web-based Automated Machine Learning (AutoML) system that allows users to upload datasets, automatically preprocess the data, train multiple machine learning models, compare their performance, and select the best-performing model.
+A web-based Automated Machine Learning (AutoML) platform that enables users to upload datasets, automatically preprocess data, train multiple machine learning models, compare their performance, and select the best-performing model through an intuitive web interface.
 
-The system provides a simple web interface where users can upload a dataset, select the target column, and receive the best model along with evaluation metrics.
+## Overview
 
-Project Overview
+This project automates the end-to-end machine learning workflow, reducing the manual effort required to prepare data, train models, and evaluate results.
 
-This project demonstrates a complete machine learning pipeline integrated with a web interface.
+The application automatically performs:
 
-The system automatically performs:
+* Data Cleaning
+* Feature Encoding
+* Feature Scaling
+* Problem Type Detection
+* Model Training
+* Model Evaluation
+* Best Model Selection
+* Model Persistence
 
-Data cleaning
+## Features
 
-Feature encoding
+### Dataset Upload
 
-Feature scaling
+* Upload CSV datasets directly through the web interface.
 
-Problem type detection (classification or regression)
-
-Model training
-
-Model comparison
-
-Best model selection
-
-Model saving
-
-All processes run automatically after a dataset is uploaded.
-
-Features
-Dataset Upload
-
-Users can upload CSV datasets through the web interface.
-
-Automatic Data Cleaning
+### Automated Data Preprocessing
 
 The system automatically:
 
-Removes duplicate rows
+* Removes duplicate records
+* Handles missing values
 
-Handles missing values
+  * Numerical features → Median Imputation
+  * Categorical features → Mode Imputation
 
-Numeric → median
+### Feature Engineering
 
-Categorical → mode
+* One-Hot Encoding for categorical variables
+* Standard Scaling for numerical features
 
-Automatic Feature Engineering
+### Automatic Problem Detection
 
-The pipeline performs:
+The application identifies whether the target variable represents:
 
-One-Hot Encoding for categorical variables
+* Classification
+* Regression
 
-Standard Scaling for numeric features
+### Model Training
 
-Problem Type Detection
+#### Classification Models
 
-The system detects whether the problem is:
+* Logistic Regression
+* Random Forest Classifier
 
-Classification
+#### Regression Models
 
-Regression
+* Linear Regression
+* Random Forest Regressor
 
-based on the target column.
+### Model Evaluation & Comparison
 
-Multiple Model Training
+#### Classification
 
-For Classification:
+* F1 Score
 
-Logistic Regression
+#### Regression
 
-Random Forest Classifier
+* Root Mean Squared Error (RMSE)
 
-For Regression:
+The highest-performing model is automatically selected.
 
-Linear Regression
+### Model Persistence
 
-Random Forest Regressor
+* Saves the best model using Joblib for future inference and deployment.
 
-Model Comparison
+---
 
-Models are evaluated and compared using appropriate metrics:
+## Workflow
 
-Classification:
-
-F1 Score
-
-Regression:
-
-RMSE (Root Mean Squared Error)
-
-The system automatically selects the best-performing model.
-
-Model Persistence
-
-The best model is saved locally using joblib, allowing it to be reused later.
-
-System Architecture
-
-User Workflow
-
-Upload Dataset
+```text
+Dataset Upload
       │
       ▼
 Data Cleaning
       │
       ▼
-Feature Encoding
-      │
-      ▼
-Feature Scaling
+Feature Engineering
       │
       ▼
 Problem Type Detection
@@ -120,16 +96,23 @@ Model Training
 Model Evaluation
       │
       ▼
+Model Comparison
+      │
+      ▼
 Best Model Selection
       │
       ▼
-Model Saved + Results Displayed
-Project Structure
+Model Saving
+```
+
+## Project Structure
+
+```text
 automl-web-app/
 │
 ├── backend/
 │   ├── app.py
-│   ├── pipeline.py
+│   └── pipeline.py
 │
 ├── frontend/
 │   ├── index.html
@@ -141,74 +124,76 @@ automl-web-app/
 ├── requirements.txt
 ├── README.md
 └── .gitignore
-Technologies Used
+```
 
-Backend:
+## Tech Stack
 
-Python
+### Backend
 
-Flask
+* Python
+* Flask
+* Pandas
+* Scikit-Learn
 
-Scikit-learn
+### Frontend
 
-Pandas
+* HTML
+* CSS
+* JavaScript
 
-Frontend:
+### Machine Learning
 
-HTML
+* Logistic Regression
+* Linear Regression
+* Random Forest
 
-CSS
+### Model Persistence
 
-JavaScript
+* Joblib
 
-Machine Learning:
-
-Logistic Regression
-
-Linear Regression
-
-Random Forest
-
-Model Persistence:
-
-Joblib
-
-Installation
+## Installation
 
 Clone the repository:
 
+```bash
 git clone https://github.com/YOUR_USERNAME/automl-web-app.git
 cd automl-web-app
+```
 
 Install dependencies:
 
+```bash
 pip install -r requirements.txt
-Running the Application
+```
+
+## Run the Application
 
 Start the Flask server:
 
+```bash
 python app.py
+```
 
-Open the application in your browser and upload a CSV dataset.
+Open the application in your browser and upload a CSV dataset to begin training.
 
-Example Output
+## Example Output
 
-After training, the system returns:
+```text
+Problem Type : Classification
+Best Model   : RandomForestClassifier
+Metric       : F1 Score
+Score        : 0.95
+```
 
-Problem Type: Classification
-Best Model: RandomForestClassifier
-Evaluation Metric: F1 Score
-Score: 0.95
-Future Improvements
+## Future Enhancements
 
-Potential upgrades for this system include:
+* Cross-Validation Support
+* Feature Importance Visualization
+* Prediction API Endpoint
+* Advanced Data Preprocessing Options
+* Docker Containerization
+* Cloud Deployment
 
-Cross-validation for more robust evaluation
+## License
 
-Feature importance visualization
-
-Model prediction endpoint
-
-Advanced preprocessing options
-
-Docker deployment
+This project is intended for educational and portfolio purposes.
